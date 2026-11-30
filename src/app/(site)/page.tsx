@@ -5,7 +5,7 @@ import { PageBackground } from "@/components/PageBackground";
 import { Suspense } from "react";
 import { getShopForViewer } from "@/lib/data";
 import { ShopCarousel } from "@/components/shop/ShopCarousel";
-import { getHomeHero } from "@/lib/settings";
+import { getHomeHeadline, getHomeHero } from "@/lib/settings";
 import { heroVars } from "@/lib/home-hero";
 import { FitLine } from "@/components/FitLine";
 
@@ -17,7 +17,7 @@ async function HomeCarousel() {
 }
 
 export default async function Home() {
-  const hero = await getHomeHero();
+  const [hero, headline] = await Promise.all([getHomeHero(), getHomeHeadline()]);
   return (
     <div>
       {/* hero — the background photo sits behind this section only. Height, headline position and photo focus
@@ -29,7 +29,9 @@ export default async function Home() {
           <div data-hero-text className="hero-text stagger">
             {/* one line on desktop: shrinks only if the chosen font is too wide to fit */}
             <FitLine className="font-title text-[15vw] leading-[0.88] font-light tracking-tight md:text-[9.5rem]">
-              Every piece holds a <span className="whitespace-nowrap italic text-honey">memory.</span>
+              {headline.text}
+              {headline.text && headline.highlight ? " " : null}
+              {headline.highlight && <span className="whitespace-nowrap italic text-honey">{headline.highlight}</span>}
             </FitLine>
           </div>
         </div>
