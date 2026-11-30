@@ -2,15 +2,13 @@ import Link from "next/link";
 import type { ShopProduct } from "@/lib/data";
 import { VariantPicker } from "@/components/shop/VariantPicker";
 import { imgBg, type Tone } from "./tone";
+import { ItemGallery } from "./ItemGallery";
 
 export function ProductView({ p, base = "", tone = "dark" }: { p: ShopProduct; base?: string; tone?: Tone }) {
   return (
     <article className="grid gap-10 md:grid-cols-[1.3fr_1fr]">
-      <div className={`${imgBg(tone)} animate-fade grid place-items-center p-6 md:p-12`}>
-        {p.image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.image} alt={p.name} className="max-h-[70dvh] w-auto shadow-2xl" />
-        )}
+      <div className={`${imgBg(tone)} animate-fade grid min-w-0 place-items-center p-6 md:p-12`}>
+        <ItemGallery main={p.image} extra={p.extraImages} alt={p.name} tone={tone} />
       </div>
       <div className="stagger">
         {p.membersFirst && <p className="mb-4 inline-block rounded-full bg-pink px-3 py-1 text-xs text-cream">Hive early access</p>}

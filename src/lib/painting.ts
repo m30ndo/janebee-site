@@ -1,5 +1,7 @@
 /** Shared painting/room types and formatters (safe for client and server). */
 
+import type { GalleryImage } from "@/lib/extra-images";
+
 export type PaintingStatus = "available" | "sold" | "on_request" | "not_for_sale";
 
 /** A painting (story, price, buy) or a photo from a shoot (title only, never for sale). */
@@ -25,6 +27,8 @@ export type Painting = {
   collectionSlug: string | null;
   /** Overrides the room's frame when set. */
   frameStyle?: FrameStyle | null;
+  /** Extra photos shown after the main one on the work's page. */
+  extraImages?: GalleryImage[];
 };
 
 export type FloorStyle = "oak" | "herringbone" | "walnut" | "concrete" | "marble" | "dark";

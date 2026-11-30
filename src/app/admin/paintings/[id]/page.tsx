@@ -6,6 +6,8 @@ import { imageUrl } from "@/lib/supabase/public";
 import { fromPence, toLocalInput } from "@/lib/dates";
 import { deletePainting, savePainting } from "@/app/admin/actions";
 import { ImageUpload } from "@/components/admin/ImageUpload";
+import { ExtraImages } from "@/components/admin/ExtraImages";
+import { normaliseExtraImages } from "@/lib/extra-images";
 import { Field, Notice, PageHead, ReleaseFields, SaveBar, Section, inputCls } from "@/components/admin/ui";
 
 export default async function PaintingEdit({ params, searchParams }: PageProps<"/admin/paintings/[id]">) {
@@ -43,6 +45,10 @@ export default async function PaintingEdit({ params, searchParams }: PageProps<"
             initialWidth={p?.image_width}
             initialHeight={p?.image_height}
           />
+        </Section>
+
+        <Section title="More photos">
+          <ExtraImages folder="paintings" initial={normaliseExtraImages(p?.extra_images).map((x) => ({ ...x, url: imageUrl(x.path) }))} />
         </Section>
 
         <Section title="The work">

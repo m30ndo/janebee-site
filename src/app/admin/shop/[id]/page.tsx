@@ -5,6 +5,8 @@ import { imageUrl } from "@/lib/supabase/public";
 import { fromPence, toLocalInput } from "@/lib/dates";
 import { deleteProduct, saveProduct } from "@/app/admin/actions";
 import { ImageUpload } from "@/components/admin/ImageUpload";
+import { ExtraImages } from "@/components/admin/ExtraImages";
+import { normaliseExtraImages } from "@/lib/extra-images";
 import { Field, Notice, PageHead, ReleaseFields, SaveBar, Section, inputCls } from "@/components/admin/ui";
 
 export default async function ProductEdit({ params, searchParams }: PageProps<"/admin/shop/[id]">) {
@@ -34,6 +36,10 @@ export default async function ProductEdit({ params, searchParams }: PageProps<"/
         <input type="hidden" name="id" value={p?.id ?? ""} />
         <Section title="Photo">
           <ImageUpload folder="products" initialPath={p?.image_path} initialUrl={imageUrl(p?.image_path)} />
+        </Section>
+
+        <Section title="More photos">
+          <ExtraImages folder="products" initial={normaliseExtraImages(p?.extra_images).map((x) => ({ ...x, url: imageUrl(x.path) }))} />
         </Section>
         <Section title="Product">
           <Field label="Name">

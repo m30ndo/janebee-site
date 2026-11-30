@@ -4,6 +4,7 @@ import { publicClient, imageUrl } from "@/lib/supabase/public";
 import { sampleRooms } from "@/lib/sample";
 import type { FloorStyle, Painting, PaintingStatus, Post, Room, Track } from "@/lib/painting";
 import { isFrameStyle, isWallStyle } from "@/lib/painting";
+import { normaliseExtraImages, type GalleryImage } from "@/lib/extra-images";
 
 export * from "@/lib/painting";
 
@@ -14,10 +15,11 @@ type PaintingRow = {
   medium: string | null; width_cm: number | null; height_cm: number | null; year: number | null;
   status: PaintingStatus; price_pence: number | null; image_path: string | null;
   image_width: number | null; image_height: number | null; frame_style?: string | null; collections?: { slug: string } | null;
+  extra_images?: unknown;
 };
 
 const PAINTING_COLS =
-  "id, kind, slug, number, title, glimpse, story, medium, width_cm, height_cm, year, status, price_pence, image_path, image_width, image_height, frame_style";
+  "id, kind, slug, number, title, glimpse, story, medium, width_cm, height_cm, year, status, price_pence, image_path, image_width, image_height, frame_style, extra_images";
 
 function toPainting(r: PaintingRow, collectionSlug: string | null = r.collections?.slug ?? null): Painting {
   return {
@@ -26,7 +28,16 @@ function toPainting(r: PaintingRow, collectionSlug: string | null = r.collection
     pricePence: r.price_pence, image: imageUrl(r.image_path), imageWidth: r.image_width,
     imageHeight: r.image_height, collectionSlug,
     frameStyle: isFrameStyle(r.frame_style) ? r.frame_style : null,
+    extraImages: toGallery(r.extra_images),
   };
+}
+
+/** Extra photos as public URLs, in Studio order. */
+function toGallery(v: unknown): GalleryImage[] {
+  return normaliseExtraImages(v).flatMap((x) => {
+    const src = imageUrl(x.path);
+    return src ? [{ src, width: x.width, height: x.height }] : [];
+  });
 }
 
 type Client = ReturnType<typeof publicClient>;
@@ -101,21 +112,24 @@ export async function getPaintingSlugs(): Promise<string[]> {
 
 export type ShopProduct = {
   id: string; slug: string; name: string; kind: string; description: string | null; image: string | null;
+  /** extra photos shown after the main one on the product page */
+  extraImages: GalleryImage[];
   membersFirst: boolean; variants: { id: string; name: string; price_pence: number; stock: number | null }[];
 };
 
 type ProductRow = {
   id: string; slug: string; name: string; kind: string; description: string | null; image_path: string | null;
-  public_from: string | null; product_variants: { id: string; name: string; price_pence: number; stock: number | null; sort_order: number }[];
+  extra_images?: unknown; public_from: string | null; product_variants: { id: string; name: string; price_pence: number; stock: number | null; sort_order: number }[];
 };
 
 const toProduct = (p: ProductRow): ShopProduct => ({
   id: p.id, slug: p.slug, name: p.name, kind: p.kind, description: p.description, image: imageUrl(p.image_path),
+  extraImages: toGallery(p.extra_images),
   membersFirst: !p.public_from || Date.parse(p.public_from) > Date.now(),
   variants: [...p.product_variants].sort((a, b) => a.sort_order - b.sort_order).map(({ id, name, price_pence, stock }) => ({ id, name, price_pence, stock })),
 });
 
-const PRODUCT_COLS = "id, slug, name, kind, description, image_path, public_from, product_variants(id, name, price_pence, stock, sort_order)";
+const PRODUCT_COLS = "id, slug, name, kind, description, image_path, extra_images, public_from, product_variants(id, name, price_pence, stock, sort_order)";
 
 /** Shop contents as the visitor sees them: available originals + products. Request-time (members see more). */
 export async function getShopForViewer(): Promise<{ originals: Painting[]; products: ShopProduct[] }> {

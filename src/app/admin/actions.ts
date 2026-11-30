@@ -1,11 +1,15 @@
 "use server";
 
 import { isFrameStyle, isWallStyle } from "@/lib/painting";
+import { normaliseExtraImages, type ExtraImage } from "@/lib/extra-images";
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase/server";
 import { fromLocalInput, slugify, toPence } from "@/lib/dates";
+
+/** Only touch extra_images when the form sent them, so other forms can't wipe them. */
+const extraImages = (data: FormData): { extra_images?: ExtraImage[] } => (data.has("extra_images") ? { extra_images: normaliseExtraImages(data.get("extra_images")) } : {});
 
 const FLOORS = ["oak", "herringbone", "walnut", "concrete", "marble", "dark"];
 
@@ -127,6 +131,7 @@ export async function savePainting(data: FormData) {
     image_path: strOrNull(data, "image_path"),
     image_width: intOrNull(data, "image_width"),
     image_height: intOrNull(data, "image_height"),
+    ...extraImages(data),
     featured: data.get("featured") === "on",
     frame_style: isFrameStyle(str(data, "frame_style")) ? str(data, "frame_style") : null,
     public_from: fromLocalInput(data.get("public_from")),
@@ -191,6 +196,7 @@ export async function saveProduct(data: FormData) {
     description: strOrNull(data, "description"),
     painting_id: strOrNull(data, "painting_id"),
     image_path: strOrNull(data, "image_path"),
+    ...extraImages(data),
     active: data.get("active") === "on",
     public_from: fromLocalInput(data.get("public_from")),
     members_from: fromLocalInput(data.get("members_from")),

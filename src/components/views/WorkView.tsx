@@ -4,6 +4,7 @@ import { formatPrice, paintingNumber, statusLabel, type Painting } from "@/lib/p
 import { buyPainting } from "@/app/actions";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { AddToBasket } from "@/components/shop/AddToBasket";
+import { ItemGallery } from "./ItemGallery";
 import { outlineBtn, imgBg, rule, solidBtn, type Tone } from "./tone";
 
 /** A single work: image, story, buy / basket / enquire. */
@@ -13,11 +14,8 @@ export function WorkView({ p, base = "", tone = "dark", early, notice }: { p: Pa
     // photo shoot: the picture and its title, nothing for sale
     return (
       <article className="grid gap-10 md:grid-cols-[1.4fr_1fr] md:items-center">
-        <div className={`${imgBg(tone)} animate-fade grid place-items-center p-6 md:p-12`}>
-          {p.image && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.image} alt={p.title} className="max-h-[70dvh] w-auto shadow-2xl" />
-          )}
+        <div className={`${imgBg(tone)} animate-fade grid min-w-0 place-items-center p-6 md:p-12`}>
+          <ItemGallery main={p.image} extra={p.extraImages} alt={p.title} tone={tone} />
         </div>
         <div className="stagger">
           {notice}
@@ -35,11 +33,8 @@ export function WorkView({ p, base = "", tone = "dark", early, notice }: { p: Pa
   }
   return (
     <article className="grid gap-10 md:grid-cols-[1.4fr_1fr]">
-      <div className={`${imgBg(tone)} animate-fade grid place-items-center p-6 md:p-12`}>
-        {p.image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.image} alt={p.title} className="max-h-[70dvh] w-auto shadow-2xl" />
-        )}
+      <div className={`${imgBg(tone)} animate-fade grid min-w-0 place-items-center p-6 md:p-12`}>
+        <ItemGallery main={p.image} extra={p.extraImages} alt={p.title} tone={tone} />
       </div>
       <div className="stagger">
         {notice}

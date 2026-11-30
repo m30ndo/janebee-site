@@ -98,7 +98,7 @@ async function asIs(file: File): Promise<{ blob: Blob; w: number; h: number }> {
   return { blob: file, w: bitmap.width, h: bitmap.height };
 }
 
-async function resize(file: File, type: "image/jpeg" | "image/png" = "image/jpeg"): Promise<{ blob: Blob; w: number; h: number }> {
+export async function resize(file: File, type: "image/jpeg" | "image/png" = "image/jpeg"): Promise<{ blob: Blob; w: number; h: number }> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
   const w = Math.round(bitmap.width * scale);
