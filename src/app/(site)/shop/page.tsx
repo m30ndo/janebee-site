@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { PageBackground } from "@/components/PageBackground";
 import { Suspense } from "react";
 import { getShopForViewer } from "@/lib/data";
 import { ShopView } from "@/components/views/ShopView";
 import { ShopCarousel } from "@/components/shop/ShopCarousel";
 
-export const metadata: Metadata = { title: "Shop" };
+export const metadata: Metadata = pageMeta({ path: "/shop", title: "Shop original paintings & art prints", description: "Buy original oil paintings and art prints by Jane Bee. One-of-one originals, prints with tracked UK delivery, secure checkout." });
 
 async function ShopContent() {
   const { originals, products } = await getShopForViewer();

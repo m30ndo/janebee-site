@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { PageBackground } from "@/components/PageBackground";
 import { Suspense } from "react";
 import { getPostsForViewer } from "@/lib/data";
 import { JournalList } from "@/components/views/JournalViews";
 
-export const metadata: Metadata = { title: "Journal", description: "Studio notes, art crushes, paint talk and where to see art in London." };
+export const metadata: Metadata = pageMeta({ path: "/journal", title: "Journal", description: "Studio notes, art crushes, paint talk and where to see art in London — from artist Jane Bee." });
 
 async function Posts() {
   return <JournalList posts={await getPostsForViewer()} />;

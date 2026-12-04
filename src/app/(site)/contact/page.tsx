@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { PageBackground } from "@/components/PageBackground";
 import { EnquiryForm } from "@/components/EnquiryForm";
 
-export const metadata: Metadata = { title: "Contact", description: "Commissions, questions and collaborations." };
+export const metadata: Metadata = pageMeta({ path: "/contact", title: "Contact & commissions", description: "Get in touch with Jane Bee about commissions, original paintings, prints and collaborations." });
 
 export default function ContactPage() {
   return (

@@ -205,7 +205,7 @@ export function ArcCarousel({ cards, settings: st }: { cards: Card[]; settings: 
             const inner = (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.image} alt={c.title} draggable={false} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                <img src={c.image} alt={vi >= 0 && vi < n ? (c.title ? `${c.title} by Jane Bee` : "") : ""} aria-hidden={vi >= 0 && vi < n ? undefined : true} draggable={false} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
                 {c.badge && <span className="absolute top-3 left-3 bg-black px-2 py-1 text-[10px] font-semibold tracking-[0.2em] text-honey uppercase">{c.badge}</span>}
                 {caption !== "never" && (c.title || c.description) && (
                   <span

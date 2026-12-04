@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import type { ReactNode } from "react";
 import { PageBackground } from "@/components/PageBackground";
 import { HiveForm } from "@/components/HiveForm";
@@ -7,10 +8,11 @@ import { Reveal } from "@/components/Reveal";
 import { PhoneShowcase } from "@/components/hive/PhoneShowcase";
 import { InstallGuide } from "@/components/hive/InstallGuide";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/the-hive",
   title: "The Hive app",
   description: "Jane Bee's members app: first look at new paintings and prints, private-view invitations, the diary and the walk-through gallery, on your home screen.",
-};
+});
 
 const icon = (d: ReactNode) => (
   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { PageBackground } from "@/components/PageBackground";
 import { Reveal } from "@/components/Reveal";
 import { getSiteImages } from "@/lib/site-images";
 
-export const metadata: Metadata = { title: "About", description: "Jane Bee — paintings that hold a memory, and never quite behave." };
+export const metadata: Metadata = pageMeta({ path: "/about", title: "About Jane Bee, artist", description: "Meet Jane Bee, the UK artist painting coffee cups, lace, lipstick and the little moments everyone else forgets — in oils, acrylics and occasionally fingers." });
 
 /** About Jane. Draft copy in Jane's voice — swap in her own words when she's happy with them. */
 

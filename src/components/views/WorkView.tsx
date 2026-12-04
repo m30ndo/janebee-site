@@ -34,7 +34,7 @@ export function WorkView({ p, base = "", tone = "dark", early, notice }: { p: Pa
   return (
     <article className="grid gap-10 md:grid-cols-[1.4fr_1fr]">
       <div className={`${imgBg(tone)} animate-fade grid min-w-0 place-items-center p-6 md:p-12`}>
-        <ItemGallery main={p.image} extra={p.extraImages} alt={p.title} tone={tone} />
+        <ItemGallery main={p.image} extra={p.extraImages} alt={[p.title, p.medium && p.medium.toLowerCase()].filter(Boolean).join(", ") + " — by Jane Bee"} tone={tone} />
       </div>
       <div className="stagger">
         {notice}

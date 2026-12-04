@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Suspense } from "react";
 import { getRoomsForViewer, getTracks } from "@/lib/data";
 import { getViewer } from "@/lib/auth";
 import { Gallery } from "@/components/gallery/Gallery";
 
-export const metadata: Metadata = { title: "Gallery" };
+export const metadata: Metadata = pageMeta({ path: "/gallery", title: "Gallery — walk through the paintings", description: "Step inside Jane Bee's virtual gallery: walk the rooms, get close to each painting and read the story behind it." });
 
 async function MemberAwareGallery() {
   const [rooms, viewer, tracks] = await Promise.all([getRoomsForViewer(), getViewer(), getTracks()]);
