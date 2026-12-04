@@ -11,6 +11,8 @@ export const SITE_URL = "https://www.janebee.co.uk";
 export const SITE_NAME = "Jane Bee";
 export const DEFAULT_OG_IMAGE = "/og-default.png";
 export const abs = (path: string) => new URL(path, SITE_URL).toString();
+/** Image URL made absolute (site images are stored as "/art/…"); null stays null. */
+export const absImg = (src: string | null | undefined) => (src ? abs(src) : null);
 
 const offline = !process.env.NEXT_PUBLIC_SUPABASE_URL;
 
@@ -97,9 +99,9 @@ export async function getSitemapData() {
     db.from("products").select("slug, public_from, image_path").eq("active", true),
   ]);
   return {
-    works: (works.data ?? []).filter((w) => !isPlaceholderSlug(w.slug)).map((w) => ({ slug: w.slug, image: imageUrl(w.image_path) })),
-    posts: (posts.data ?? []).filter((p) => isPublicNow(p.public_from)).map((p) => ({ slug: p.slug, date: p.public_from as string, image: imageUrl(p.cover_path) })),
-    products: (products.data ?? []).filter((p) => isPublicNow(p.public_from)).map((p) => ({ slug: p.slug, image: imageUrl(p.image_path) })),
+    works: (works.data ?? []).filter((w) => !isPlaceholderSlug(w.slug)).map((w) => ({ slug: w.slug, image: absImg(imageUrl(w.image_path)) })),
+    posts: (posts.data ?? []).filter((p) => isPublicNow(p.public_from)).map((p) => ({ slug: p.slug, date: p.public_from as string, image: absImg(imageUrl(p.cover_path)) })),
+    products: (products.data ?? []).filter((p) => isPublicNow(p.public_from)).map((p) => ({ slug: p.slug, image: absImg(imageUrl(p.image_path)) })),
   };
 }
 
@@ -131,7 +133,7 @@ export function artworkLd(p: Painting) {
     "@type": ["VisualArtwork", ...(forSale ? ["Product"] : [])],
     "@id": url, url, name: p.title,
     description: snippet(p.glimpse ?? p.story, 300),
-    image: p.image ?? undefined,
+    image: absImg(p.image) ?? undefined,
     creator: { "@id": PERSON_ID, "@type": "Person", name: "Jane Bee" },
     artform: p.kind === "photo" ? "Photograph" : "Painting",
     artMedium: p.medium ?? undefined,
@@ -159,7 +161,7 @@ export function productLd(p: PublicProduct) {
   return {
     "@context": "https://schema.org",
     "@type": "Product", "@id": url, url, name: p.name,
-    description: snippet(p.description, 300), image: p.image ?? undefined,
+    description: snippet(p.description, 300), image: absImg(p.image) ?? undefined,
     brand: { "@type": "Brand", name: "Jane Bee" },
     ...(low !== null
       ? {
@@ -177,7 +179,7 @@ export function articleLd(p: PublicPost) {
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting", "@id": url, url, mainEntityOfPage: url, headline: p.title,
-    description: snippet(p.excerpt ?? p.body, 300), image: p.cover ?? undefined,
+    description: snippet(p.excerpt ?? p.body, 300), image: absImg(p.cover) ?? undefined,
     datePublished: p.publicFrom, author: { "@id": PERSON_ID, "@type": "Person", name: "Jane Bee" }, inLanguage: "en-GB",
   };
 }
