@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import Stripe from "stripe";
 import { adminClient } from "@/lib/supabase/server";
+import { sendTemplate } from "@/lib/email-templates";
+import { orderItemsBlock } from "@/lib/email-render";
 
 /**
  * Stripe → orders. On a completed checkout: record the order, mark originals
@@ -61,7 +63,32 @@ export async function POST(request: NextRequest) {
   if (buyer) await db.from("baskets").update({ status: "recovered" }).eq("email", buyer).in("status", ["open", "reminded"]);
 
   revalidateTag("gallery", { expire: 0 });
+
+  // the buyer's confirmation (Studio → Automatic emails → Painting / print bought)
+  if (buyer) {
+    const gbp = (p: number | null | undefined) => new Intl.NumberFormat("en-GB", { style: "currency", currency: (session.currency ?? "gbp").toUpperCase() }).format((p ?? 0) / 100);
+    const items = orderItemsBlock(lineItems.data.map((li) => ({ name: li.description ?? "Artwork", quantity: li.quantity ?? 1, amount: gbp(li.amount_total) })));
+    await sendTemplate(
+      "order",
+      buyer,
+      {
+        first_name: session.customer_details?.name?.split(" ")[0] ?? "",
+        order_number: `JB-${session.id.slice(-6).toUpperCase()}`,
+        order_total: gbp(session.amount_total),
+        shipping_address: formatAddress(shipping),
+        order_items__text: items.text,
+      },
+      { order_items: items.html },
+    );
+  }
   return NextResponse.json({ ok: true });
+}
+
+function formatAddress(s: unknown): string {
+  const sd = s as { name?: string | null; address?: Record<string, string | null> | null } | null;
+  if (!sd?.address) return "Collected in person / digital";
+  const a = sd.address;
+  return [sd.name, a.line1, a.line2, a.city, a.state, a.postal_code, a.country === "GB" ? null : a.country].filter(Boolean).join("\n");
 }
 
 /**

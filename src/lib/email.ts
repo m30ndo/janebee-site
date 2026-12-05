@@ -20,6 +20,7 @@ function payload(e: Email) {
     subject: e.subject,
     html: e.html,
     text: e.text,
+    ...(process.env.EMAIL_REPLY_TO ? { reply_to: process.env.EMAIL_REPLY_TO } : {}),
     ...(e.unsubscribeUrl
       ? { headers: { "List-Unsubscribe": `<${e.unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }
       : {}),

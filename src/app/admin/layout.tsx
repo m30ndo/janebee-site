@@ -26,6 +26,8 @@ const nav = [
   { href: "/admin/enquiries", label: "Enquiries" },
   { href: "/admin/hive", label: "The Hive" },
   { href: "/admin/messages", label: "Messages" },
+  { href: "/admin/newsletter", label: "Newsletter" },
+  { href: "/admin/emails", label: "Automatic emails" },
   { href: "/admin/legal", label: "Legal pages" },
 ];
 const superNav = [{ href: "/admin/settings", label: "Settings" }];

@@ -7,6 +7,7 @@ import { imageUrl } from "@/lib/supabase/public";
 import { AUDIENCES, CHANNELS, MESSAGE_KINDS, kindOf, type Audience } from "@/lib/messages";
 import { brandEmail, sendEmails, unsubscribeUrl, type Email } from "@/lib/email";
 import { sendPush } from "@/lib/push";
+import { mailingList } from "@/lib/email-templates";
 import { normaliseBasketSettings } from "@/lib/basket-reminders";
 
 const str = (d: FormData, k: string) => String(d.get(k) ?? "").trim();
@@ -52,23 +53,6 @@ export async function deleteMessage(d: FormData) {
   redirect("/admin/messages");
 }
 
-type Recipient = { email: string; firstName: string | null };
-
-async function recipients(db: ReturnType<typeof adminClient>, audience: Audience): Promise<Recipient[]> {
-  const out = new Map<string, Recipient>();
-  if (audience !== "hive") {
-    const { data } = await db.from("profiles").select("email, first_name, notify_email");
-    for (const p of data ?? []) if (p.email && p.notify_email !== false) out.set(p.email.toLowerCase(), { email: p.email.toLowerCase(), firstName: p.first_name });
-  }
-  if (audience !== "members") {
-    const { data } = await db.from("hive_signups").select("email, first_name").eq("consent", true);
-    for (const h of data ?? []) if (h.email && !out.has(h.email.toLowerCase())) out.set(h.email.toLowerCase(), { email: h.email.toLowerCase(), firstName: h.first_name });
-  }
-  const { data: optouts } = await db.from("email_optouts").select("email");
-  for (const o of optouts ?? []) out.delete(o.email);
-  return [...out.values()];
-}
-
 /** Sends a draft: app inbox (instant), email and phone notifications. */
 export async function sendMessage(id: string) {
   await requireAdmin();
@@ -82,7 +66,7 @@ export async function sendMessage(id: string) {
   const button = m.link_url ? { label: m.link_label || k.button, href: m.link_url } : null;
 
   if (m.channels.includes("email")) {
-    const people = await recipients(db, m.audience as Audience);
+    const people = await mailingList(m.audience as Audience);
     const emails: Email[] = people.map((p) => {
       const unsub = unsubscribeUrl(p.email);
       const { html, text } = brandEmail({

@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { sendTemplate } from "@/lib/email-templates";
 import { serverClient } from "@/lib/supabase/server";
 
 export type AuthState = { message: string; error?: boolean };
@@ -43,6 +45,8 @@ export async function signUp(_prev: AuthState, data: FormData): Promise<AuthStat
       error: true,
     };
   }
+  // Supabase returns a user with no identities when the email is already registered (and hides that): no welcome then
+  if (res.user?.identities?.length) after(() => sendTemplate("welcome", email, { first_name: firstName }));
   if (!res.session) return { message: "Account created. Check your email to confirm, then sign in." };
   await supabase.rpc("claim_guest_orders");
   redirect(safeNext(data.get("next")));

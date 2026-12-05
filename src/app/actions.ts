@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { sendTemplate } from "@/lib/email-templates";
 import { publicClient } from "@/lib/supabase/public";
 import { createCheckout, type CartLine } from "@/lib/shop";
 
@@ -21,6 +23,7 @@ export async function joinHive(_prev: FormState, data: FormData): Promise<FormSt
   const { error } = await publicClient().from("hive_signups").insert({ email, first_name: firstName, consent: true, source });
   if (error?.code === "23505") return { status: "ok", message: "You're already in the Hive. Good taste." };
   if (error) return { status: "error", message: "Something went wrong. Please try again in a moment." };
+  after(() => sendTemplate("welcome", email, { first_name: firstName ?? "" }));
   return { status: "ok", message: `You're in the Hive${firstName ? `, ${firstName}` : ""}.` };
 }
 
