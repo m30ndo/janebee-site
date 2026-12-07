@@ -16,7 +16,7 @@ export default async function ShopCarouselAdmin({ searchParams }: PageProps<"/ad
   const supabase = await serverClient();
   const [{ data: value }, { data: paintings }, { data: products }] = await Promise.all([
     supabase.from("site_settings").select("value").eq("key", "shop_carousel").maybeSingle(),
-    supabase.from("paintings").select("id, title, status, image_path").eq("kind", "painting").order("number", { ascending: false }),
+    supabase.from("paintings").select("id, title, status, image_path").in("kind", ["painting", "box_art"]).order("number", { ascending: false }),
     supabase.from("products").select("id, name, active, image_path").order("created_at", { ascending: false }),
   ]);
   const { settings: st, slides } = normaliseShopCarousel(value?.value);

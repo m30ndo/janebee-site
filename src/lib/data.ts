@@ -23,7 +23,7 @@ const PAINTING_COLS =
 
 function toPainting(r: PaintingRow, collectionSlug: string | null = r.collections?.slug ?? null): Painting {
   return {
-    id: r.id, kind: r.kind === "photo" ? "photo" : "painting", slug: r.slug, number: r.number, title: r.title, glimpse: r.glimpse, story: r.story,
+    id: r.id, kind: r.kind === "photo" ? "photo" : r.kind === "box_art" ? "box_art" : "painting", slug: r.slug, number: r.number, title: r.title, glimpse: r.glimpse, story: r.story,
     medium: r.medium, widthCm: r.width_cm, heightCm: r.height_cm, year: r.year, status: r.status,
     pricePence: r.price_pence, image: imageUrl(r.image_path), imageWidth: r.image_width,
     imageHeight: r.image_height, collectionSlug,
@@ -139,7 +139,7 @@ export async function getShopForViewer(): Promise<{ originals: Painting[]; produ
   const { serverClient } = await import("@/lib/supabase/server");
   const client = await serverClient();
   const [{ data: originals }, { data: products }] = await Promise.all([
-    client.from("paintings").select(`${PAINTING_COLS}, collections (slug)`).eq("status", "available").eq("kind", "painting").order("number", { ascending: false }),
+    client.from("paintings").select(`${PAINTING_COLS}, collections (slug)`).eq("status", "available").in("kind", ["painting", "box_art"]).order("number", { ascending: false }),
     client.from("products").select(PRODUCT_COLS).eq("active", true).order("created_at", { ascending: false }),
   ]);
   return {

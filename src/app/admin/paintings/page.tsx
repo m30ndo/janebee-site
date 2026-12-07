@@ -38,7 +38,7 @@ export default async function PaintingsPage({ searchParams }: PageProps<"/admin/
                 </td>
                 <td className="p-4">
                   <Link href={`/admin/paintings/${w.id}`} className="font-medium hover:underline">{w.title}</Link>
-                  <span className="block text-xs opacity-60">{w.kind === "photo" ? "Photo" : paintingNumber(w.number)}</span>
+                  <span className="block text-xs opacity-60">{w.kind === "photo" ? "Photo" : w.kind === "box_art" ? `Box Art · ${paintingNumber(w.number)}` : paintingNumber(w.number)}</span>
                 </td>
                 <td className="p-4">{(w.collections as unknown as { name: string } | null)?.name ?? <span className="opacity-50">No room</span>}</td>
                 <td className="p-4">{w.kind === "photo" ? "Photo shoot" : statusLabel[w.status as PaintingStatus]}</td>

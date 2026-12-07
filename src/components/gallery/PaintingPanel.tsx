@@ -13,7 +13,7 @@ export function PaintingPanel({ painting, onClose, base = "", bottomOffset = 0 }
   const [enquiring, setEnquiring] = useState(false);
   const p = painting;
   const size = p.widthCm && p.heightCm ? `${p.widthCm} × ${p.heightCm} cm` : null;
-  const canBuy = p.kind === "painting" && p.status === "available" && !!p.pricePence;
+  const canBuy = p.kind !== "photo" && p.status === "available" && !!p.pricePence;
   const photo = p.kind === "photo";
 
   return (

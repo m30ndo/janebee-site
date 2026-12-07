@@ -135,7 +135,7 @@ export function artworkLd(p: Painting) {
     description: snippet(p.glimpse ?? p.story, 300),
     image: absImg(p.image) ?? undefined,
     creator: { "@id": PERSON_ID, "@type": "Person", name: "Jane Bee" },
-    artform: p.kind === "photo" ? "Photograph" : "Painting",
+    artform: p.kind === "photo" ? "Photograph" : p.kind === "box_art" ? "Box art" : "Painting",
     artMedium: p.medium ?? undefined,
     dateCreated: p.year ? String(p.year) : undefined,
     ...(p.widthCm ? { width: { "@type": "Distance", name: `${p.widthCm} cm` } } : {}),

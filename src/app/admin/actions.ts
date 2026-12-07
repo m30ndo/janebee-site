@@ -113,9 +113,10 @@ export async function savePainting(data: FormData) {
   const back = `/admin/paintings/${id || "new"}`;
   if (!title) fail(back, "Give the work a title.");
   const status = str(data, "status");
-  const photo = str(data, "kind") === "photo";
+  const kindIn = str(data, "kind");
+  const photo = kindIn === "photo";
   const row = {
-    kind: photo ? "photo" : "painting",
+    kind: photo ? "photo" : kindIn === "box_art" ? "box_art" : "painting",
     title,
     slug: slugify(str(data, "slug") || title),
     collection_id: strOrNull(data, "collection_id"),

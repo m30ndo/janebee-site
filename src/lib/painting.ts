@@ -4,8 +4,8 @@ import type { GalleryImage } from "@/lib/extra-images";
 
 export type PaintingStatus = "available" | "sold" | "on_request" | "not_for_sale";
 
-/** A painting (story, price, buy) or a photo from a shoot (title only, never for sale). */
-export type WorkKind = "painting" | "photo";
+/** A painting or box art (story, price, buy) or a photo from a shoot (title only, never for sale). */
+export type WorkKind = "painting" | "box_art" | "photo";
 
 export type Painting = {
   id: string;

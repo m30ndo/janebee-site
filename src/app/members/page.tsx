@@ -30,7 +30,7 @@ export default async function MembersHome() {
 
   // every work with a picture, paintings first
   const works = rooms.flatMap((r) => r.paintings.map((p) => ({ p, room: r }))).filter((w) => w.p.image);
-  const paintings = works.filter((w) => w.p.kind === "painting");
+  const paintings = works.filter((w) => w.p.kind !== "photo");
   const pool = paintings.length ? paintings : works;
   // the same painting all day, a new one tomorrow
   const potd = pool.length ? pool[daySeed() % pool.length] : null;

@@ -9,7 +9,7 @@ import { outlineBtn, imgBg, rule, solidBtn, type Tone } from "./tone";
 
 /** A single work: image, story, buy / basket / enquire. */
 export function WorkView({ p, base = "", tone = "dark", early, notice }: { p: Painting; base?: string; tone?: Tone; early?: boolean; notice?: ReactNode }) {
-  const canBuy = p.kind === "painting" && p.status === "available" && !!p.pricePence;
+  const canBuy = p.kind !== "photo" && p.status === "available" && !!p.pricePence;
   if (p.kind === "photo") {
     // photo shoot: the picture and its title, nothing for sale
     return (
