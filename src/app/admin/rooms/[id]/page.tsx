@@ -86,7 +86,7 @@ export default async function RoomEdit({ params, searchParams }: PageProps<"/adm
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={imageUrl(w.image_path)!} alt="" className="h-12 w-12 rounded object-cover" />
                 )}
-                <Link href={`/admin/paintings/${w.id}`} className="flex-1 hover:underline">{w.title}{w.kind === "photo" && <span className="ml-2 text-xs text-honey">Photo</span>}{w.kind === "box_art" && <span className="ml-2 text-xs text-honey">Box Art</span>}</Link>
+                <Link href={`/admin/paintings/${w.id}`} className="flex-1 hover:underline">{w.title}{w.kind === "photo" && <span className="ml-2 text-xs text-honey">Photo</span>}{w.kind === "box_art" && <span className="ml-2 text-xs text-honey">Box Art</span>}{w.kind === "framed" && <span className="ml-2 text-xs text-honey">Framed</span>}</Link>
                 <span className="text-xs opacity-60">{i % 2 === 0 ? "Left wall" : "Right wall"}</span>
                 <form action={movePainting} className="flex gap-1">
                   <input type="hidden" name="id" value={w.id} />

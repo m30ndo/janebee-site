@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   // members-only works: not public yet, keep out of search
   if (!p) return { title: "Work", robots: { index: false, follow: true } };
   const spec = workSpec(p);
-  const kind = p.kind === "photo" ? "Photograph" : p.kind === "box_art" ? "Original box art" : /print|photo/i.test(p.medium ?? "") ? "Art print" : "Original painting";
+  const kind = p.kind === "photo" ? "Photograph" : p.kind === "box_art" ? "Original box art" : p.kind === "framed" ? "Framed artwork" : /print|photo/i.test(p.medium ?? "") ? "Art print" : "Original painting";
   return pageMeta({
     path: `/work/${slug}`,
     title: `${p.title} — ${kind}`,
