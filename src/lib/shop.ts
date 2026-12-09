@@ -98,16 +98,16 @@ export async function createCheckout(lines: CartLine[], cancelPath: string, base
     client_reference_id: auth.user?.id,
     // compact list of what was bought, read back by the webhook
     metadata: { refs: JSON.stringify(refs), hold },
-    // Left unpaid? The session expires after HOLD_MINUTES and the hold is released. If the buyer ticked
-    // Stripe's "keep me updated" box (or is a member) the webhook keeps the basket for one reminder email.
+    // Left unpaid? The session expires after HOLD_MINUTES and the hold is released. Signed-in members
+    // get one reminder email. (Stripe's marketing-consent box is US-only, so it isn't used here.)
     // No recovery link for originals: by the time someone clicks it the piece may have gone to someone else.
     expires_at: Math.floor(Date.now() / 1000) + HOLD_MINUTES * 60,
     after_expiration: { recovery: { enabled: !hasOriginal } },
-    consent_collection: { promotions: "auto" },
     success_url: `${site}${base}/shop/thank-you?session={CHECKOUT_SESSION_ID}`,
     cancel_url: `${site}${cancelPath}`,
     });
-  } catch {
+  } catch (e) {
+    console.error("Stripe checkout failed:", e instanceof Error ? e.message : e);
     await db.rpc("set_hold_expiry", { p_hold: hold, p_until: new Date().toISOString() });
     return { error: "Checkout is having a moment — please try again." };
   }
