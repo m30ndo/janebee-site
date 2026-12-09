@@ -19,6 +19,7 @@ import {
 import { MusicBarItem, MusicTracks } from "@/components/MusicPlayer";
 import type { Track } from "@/lib/painting";
 import { HiveMark } from "@/components/members/HiveMark";
+import { img } from "@/lib/img";
 
 /**
  * The walk-through gallery. `app` mode runs inside the members app: no site
@@ -431,7 +432,7 @@ function EnterScreen({
             <div key={r} className="flex w-max gap-6 enter-strip" style={{ animationDuration: `${70 + r * 25}s`, animationDirection: r % 2 ? "reverse" : "normal" }}>
               {[...row, ...row].map((p, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={i} src={p.image!} alt="" className="h-44 w-auto shrink-0 object-cover grayscale-[40%] md:h-64" loading="lazy" />
+                <img key={i} {...img(p.image, "256px", 640)} alt="" className="h-44 w-auto shrink-0 object-cover grayscale-[40%] md:h-64" loading="lazy" />
               ))}
             </div>
           ))}

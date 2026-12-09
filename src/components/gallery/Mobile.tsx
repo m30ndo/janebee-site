@@ -7,6 +7,7 @@ import { MusicPanel } from "@/components/MusicPlayer";
 import { music } from "@/lib/music";
 import { sfx } from "@/lib/sound";
 import { IconBars, IconClose, IconHelp as IconInfo, IconHome, IconNote, IconRooms, IconStyle, DOCK, DOCK_CLOSE, FLOAT_PILL, dockItem } from "@/components/members/icons";
+import { img } from "@/lib/img";
 
 /* ------------------------------------------------------------------ phone detection */
 
@@ -122,7 +123,7 @@ export function RoomsList({ rooms, current, onPick }: { rooms: Room[]; current: 
             >
               <span className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-white/10">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {cover && <img src={cover} alt="" className="h-full w-full object-cover" />}
+                {cover && <img {...img(cover, "96px", 384)} alt="" className="h-full w-full object-cover" />}
               </span>
               <span className="min-w-0 flex-1">
                 <span className={`block truncate font-serif text-xl ${i === current ? "text-honey" : ""}`}>{r.name}</span>

@@ -7,6 +7,7 @@ import { buyPainting } from "@/app/actions";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { AddToBasket } from "@/components/shop/AddToBasket";
 import { IconClose } from "@/components/members/icons";
+import { img } from "@/lib/img";
 
 /** Pop-up for a work: the story Bee-hind, then Buy or Enquire. */
 export function PaintingPanel({ painting, onClose, base = "", bottomOffset = 0 }: { painting: Painting; onClose: () => void; base?: string; bottomOffset?: number }) {
@@ -32,7 +33,7 @@ export function PaintingPanel({ painting, onClose, base = "", bottomOffset = 0 }
       <div className="px-6 pb-10 md:px-8">
         {p.image && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.image} alt="" className="mb-6 max-h-72 w-full object-contain" />
+          <img {...img(p.image, "(min-width: 768px) 480px, 100vw", 1080)} alt="" className="mb-6 max-h-72 w-full object-contain" />
         )}
         <p className="text-xs tracking-[0.2em] text-honey uppercase">{photo ? "Photo shoot" : `${paintingNumber(p.number)} · One of one`}</p>
         <h2 className="mt-2 font-serif text-4xl leading-tight font-light">{p.title}</h2>

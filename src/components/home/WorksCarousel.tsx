@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CarouselSettings, Slide } from "@/lib/carousel";
+import { img } from "@/lib/img";
 
 const HEIGHT = {
   small: "h-44 md:h-60",
@@ -45,7 +46,7 @@ function SlideItem({ slide: s, height, hidden }: { slide: Slide; height: string;
       <div className={`relative overflow-hidden bg-white/[0.04] ${height}`} style={{ aspectRatio: ratio }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={s.image}
+          {...img(s.image, "(min-width: 768px) 40vw, 85vw", 1200)}
           alt={hidden ? "" : s.caption ?? ""}
           loading="lazy"
           decoding="async"

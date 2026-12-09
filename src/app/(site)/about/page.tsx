@@ -6,6 +6,7 @@ import { Reveal } from "@/components/Reveal";
 import { getSiteImages } from "@/lib/site-images";
 import { getAbout } from "@/lib/settings";
 import { Marked } from "@/lib/about";
+import { img } from "@/lib/img";
 
 export const metadata: Metadata = pageMeta({ path: "/about", title: "About Jane Bee, artist", description: "Meet Jane Bee, the UK artist painting coffee cups, lace, lipstick and the little moments everyone else forgets — in oils, acrylics and occasionally fingers." });
 
@@ -33,7 +34,7 @@ export default async function AboutPage() {
           <div className="relative">
             {portrait?.image ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={portrait.image} alt="Jane Bee" className="aspect-[4/5] w-full object-cover" style={{ objectPosition: portrait.focus }} />
+              <img {...img(portrait.image, "(min-width: 768px) 40vw, 100vw", 1200)} alt="Jane Bee" className="aspect-[4/5] w-full object-cover" style={{ objectPosition: portrait.focus }} />
             ) : (
               <div className="grid aspect-[4/5] place-items-center border border-white/10 bg-white/[0.04] text-sm text-white/40">Portrait of Jane — add it in Studio → About page</div>
             )}

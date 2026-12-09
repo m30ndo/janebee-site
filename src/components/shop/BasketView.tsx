@@ -6,6 +6,7 @@ import { useBasket } from "@/lib/basket";
 import { formatPrice } from "@/lib/painting";
 import { checkoutBasket } from "@/app/actions";
 import { panel, rule, solidBtn, type Tone } from "@/components/views/tone";
+import { img } from "@/lib/img";
 
 export function BasketView({ base = "", tone = "dark" }: { base?: string; tone?: Tone }) {
   const basket = useBasket();
@@ -29,7 +30,7 @@ export function BasketView({ base = "", tone = "dark" }: { base?: string; tone?:
           <li key={i.id} className="flex items-center gap-4 py-4">
             {i.image ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={i.image} alt="" className="h-20 w-20 object-cover" />
+              <img {...img(i.image, "80px", 384)} alt="" className="h-20 w-20 object-cover" />
             ) : <span className="h-20 w-20 bg-espresso/10" />}
             <div className="flex-1">
               <p>{i.label}</p>
