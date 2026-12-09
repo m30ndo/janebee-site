@@ -40,6 +40,7 @@ export default async function OrdersAdmin({ searchParams }: PageProps<"/admin/or
                   <button className="rounded-full bg-honey px-4 py-2 text-sm text-black hover:bg-white">Update</button>
                 </form>
               </div>
+              {o.problem && <p className="mt-3 rounded-xl border border-pink/50 bg-pink/10 px-3 py-2 text-sm text-pink">{o.problem}</p>}
               <ul className="mt-4 border-t border-white/10 pt-3 text-sm">
                 {items.map((it, i) => (
                   <li key={i} className="flex justify-between py-1"><span>{it.quantity} × {it.name}</span><span>{formatPrice(it.amount_pence)}</span></li>

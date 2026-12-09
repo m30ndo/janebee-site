@@ -6,8 +6,9 @@ import { sendTemplate } from "@/lib/email-templates";
 import { orderItemsBlock } from "@/lib/email-render";
 
 /**
- * Stripe → orders. On a completed checkout: record the order, mark originals
- * "Sold — the story stays", and take print stock down.
+ * Stripe → orders. On a paid checkout (instant, or a delayed method once it clears):
+ * record the order, mark originals "Sold — the story stays", take print stock down.
+ * Events: checkout.session.completed, .async_payment_succeeded, .async_payment_failed, .expired.
  * Needs STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and SUPABASE_SECRET_KEY.
  */
 export async function POST(request: NextRequest) {
@@ -23,11 +24,33 @@ export async function POST(request: NextRequest) {
     return new NextResponse("Bad signature", { status: 400 });
   }
 
-  if (event.type === "checkout.session.expired") return basketFromExpired(stripe, event.data.object as Stripe.Checkout.Session);
-  if (event.type !== "checkout.session.completed") return NextResponse.json({ ignored: event.type });
   const session = event.data.object as Stripe.Checkout.Session;
-  if (session.payment_status !== "paid") return NextResponse.json({ waiting: true });
+  const hold = session.metadata?.hold ?? null;
 
+  switch (event.type) {
+    case "checkout.session.expired":
+      if (hold) await adminClient().rpc("set_hold_expiry", { p_hold: hold, p_until: new Date().toISOString() });
+      return basketFromExpired(stripe, session);
+    case "checkout.session.async_payment_failed":
+      // e.g. a bank payment that bounced: let the work go back on sale
+      if (hold) await adminClient().rpc("set_hold_expiry", { p_hold: hold, p_until: new Date().toISOString() });
+      return NextResponse.json({ released: true });
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded":
+      break;
+    default:
+      return NextResponse.json({ ignored: event.type });
+  }
+
+  if (session.payment_status === "unpaid") {
+    // delayed payment method: keep the work held until the bank confirms (async_payment_succeeded / _failed)
+    if (hold) await adminClient().rpc("set_hold_expiry", { p_hold: hold, p_until: new Date(Date.now() + 14 * 864e5).toISOString() });
+    return NextResponse.json({ waiting: true });
+  }
+  return fulfil(stripe, session, hold);
+}
+
+async function fulfil(stripe: Stripe, session: Stripe.Checkout.Session, hold: string | null) {
   const db = adminClient();
   const lineItems = await stripe.checkout.sessions.listLineItems(session.id, { limit: 50 });
   const refs = JSON.parse(session.metadata?.refs ?? "[]") as [string, string, number][];
@@ -49,12 +72,11 @@ export async function POST(request: NextRequest) {
   if (error && error.code !== "23505") return new NextResponse(error.message, { status: 500 });
   if (error?.code === "23505") return NextResponse.json({ duplicate: true });
 
-  const paintingIds = refs.filter(([k]) => k === "p").map(([, id]) => id);
-  if (paintingIds.length) await db.from("paintings").update({ status: "sold", updated_at: new Date().toISOString() }).in("id", paintingIds);
-
-  for (const [, id, qty] of refs.filter(([k]) => k === "v")) {
-    const { data: v } = await db.from("product_variants").select("stock").eq("id", id).maybeSingle();
-    if (v && v.stock !== null) await db.from("product_variants").update({ stock: Math.max(0, v.stock - qty) }).eq("id", id);
+  // originals → sold, print stock down, hold released: one atomic step in the database
+  const { data: conflicts } = await db.rpc("fulfil_order", { p_hold: hold, p_refs: refs });
+  if ((conflicts as string[] | null)?.length) {
+    // shouldn't happen with holds, but if it does Jane sees it in Studio → Orders and can refund
+    await db.from("orders").update({ problem: `Needs attention: ${(conflicts as string[]).join("; ")}` }).eq("stripe_session_id", session.id);
   }
 
   // they bought: no "you left something" email

@@ -1,12 +1,16 @@
 import "server-only";
 import Stripe from "stripe";
-import { serverClient } from "@/lib/supabase/server";
+import { randomUUID } from "node:crypto";
+import { serverClient, adminClient } from "@/lib/supabase/server";
 
 /** Delivery prices (pence). Edit here. UK only for now. */
 export const SHIPPING = {
   prints: { label: "Royal Mail Tracked (UK)", pence: 495, days: [2, 4] as const },
   originals: { label: "Insured courier (UK)", pence: 2000, days: [3, 7] as const },
 };
+
+/** How long a checkout (and the hold on its items) stays open. Stripe's minimum is 30. */
+const HOLD_MINUTES = 30;
 
 export type CartLine = { kind: "painting"; id: string } | { kind: "variant"; id: string; qty: number };
 
@@ -60,8 +64,22 @@ export async function createCheckout(lines: CartLine[], cancelPath: string, base
   const hasOriginal = items.some((i) => i.ref.kind === "painting");
   const ship = hasOriginal ? SHIPPING.originals : SHIPPING.prints;
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const refs = items.map((i) => [i.ref.kind === "painting" ? "p" : "v", i.ref.id, i.quantity] as const);
 
-  const session = await new Stripe(key).checkout.sessions.create({
+  // Hold everything for as long as the checkout is open, so two buyers can't pay for the same piece.
+  const hold = randomUUID();
+  const db = adminClient();
+  const { data: holdProblems, error: holdError } = await db.rpc("hold_items", {
+    p_hold: hold,
+    p_items: refs.map(([k, id, qty]) => ({ k, id, qty })),
+    p_minutes: HOLD_MINUTES + 5,
+  });
+  if (holdError) return { error: "Checkout is having a moment — please try again." };
+  if ((holdProblems as string[] | null)?.length) return { error: (holdProblems as string[]).join(". ") };
+
+  let session: Stripe.Checkout.Session;
+  try {
+    session = await new Stripe(key).checkout.sessions.create({
     mode: "payment",
     line_items: items.map((i) => ({
       quantity: i.quantity,
@@ -79,14 +97,19 @@ export async function createCheckout(lines: CartLine[], cancelPath: string, base
     customer_email: auth.user?.email,
     client_reference_id: auth.user?.id,
     // compact list of what was bought, read back by the webhook
-    metadata: { refs: JSON.stringify(items.map((i) => [i.ref.kind === "painting" ? "p" : "v", i.ref.id, i.quantity])) },
-    // left unpaid? After an hour the session expires; if the buyer ticked Stripe's
-    // "keep me updated" box (or is a member) the webhook keeps the basket for one reminder email
-    expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
-    after_expiration: { recovery: { enabled: true } },
+    metadata: { refs: JSON.stringify(refs), hold },
+    // Left unpaid? The session expires after HOLD_MINUTES and the hold is released. If the buyer ticked
+    // Stripe's "keep me updated" box (or is a member) the webhook keeps the basket for one reminder email.
+    // No recovery link for originals: by the time someone clicks it the piece may have gone to someone else.
+    expires_at: Math.floor(Date.now() / 1000) + HOLD_MINUTES * 60,
+    after_expiration: { recovery: { enabled: !hasOriginal } },
     consent_collection: { promotions: "auto" },
     success_url: `${site}${base}/shop/thank-you?session={CHECKOUT_SESSION_ID}`,
     cancel_url: `${site}${cancelPath}`,
-  });
+    });
+  } catch {
+    await db.rpc("set_hold_expiry", { p_hold: hold, p_until: new Date().toISOString() });
+    return { error: "Checkout is having a moment — please try again." };
+  }
   return { url: session.url! };
 }
