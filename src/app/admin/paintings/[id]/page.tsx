@@ -57,6 +57,7 @@ export default async function PaintingEdit({ params, searchParams }: PageProps<"
               <option value="painting">Painting</option>
               <option value="box_art">Box Art</option>
               <option value="framed">Framed</option>
+              <option value="object_art">Object Art</option>
               <option value="photo">Photo (photo shoot, not for sale)</option>
             </select>
           </Field>
